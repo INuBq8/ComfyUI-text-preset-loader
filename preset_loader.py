@@ -649,12 +649,14 @@ class PresetLoaderNode:
         # box, so `text` is non-empty there and is used unchanged.
         #
         # A wired preset_id outranks both. Connecting a socket is deliberate in a
-        # way that leftover text in a box is not, so it wins when present.
+        # way that leftover text in a box is not, so it wins when present - even
+        # when the preset it lands on is empty (an empty preset means "no text",
+        # not "use whatever is left in the box").
         key = cls._resolve_key(preset_id, seed)
         if key:
             entry = load_presets().get(key)
-            if entry and entry.get("text"):
-                return entry["text"]
+            if entry is not None:
+                return entry.get("text") or ""
 
         if text and text.strip():
             return text
